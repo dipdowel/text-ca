@@ -1,0 +1,2 @@
+[build]
+rustflags = ["--check-cfg=cfg(wasm_bindgen_unstable_test_coverage)"]

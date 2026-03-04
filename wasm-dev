@@ -1,0 +1,145 @@
+#!/bin/bash
+
+
+# Load configuration
+source "$(dirname "$0")/config.sh"
+
+# Parse command line arguments
+WATCH_MODE=true
+WASM_BUILD_FLAG="--dev"
+
+for arg in "$@"; do
+    case "$arg" in
+        --help|-h)
+            echo "Usage: wasm-dev [OPTIONS]"
+            echo ""
+            echo "Build and serve WASM project with live reload."
+            echo ""
+            echo "Options:"
+            echo "  --release     Build with release optimizations (default: dev)"
+            echo "  --no-watch    Disable file watching"
+            echo "  --help, -h    Show this help message"
+            exit 0
+            ;;
+        --no-watch)
+            WATCH_MODE=false
+            ;;
+        --release)
+            WASM_BUILD_FLAG="--release"
+            ;;
+    esac
+done
+
+# Check for required dependencies
+./check-deps
+if [ $? -ne 0 ]; then
+    exit 1
+fi
+
+
+# Clean up the old build
+rm -rf ./pkg
+
+# Initial build with selected profile
+echo "🦀 Building Rust WASM module ($WASM_BUILD_FLAG mode)..."
+wasm-pack build $WASM_BUILD_FLAG --target web --out-name wasm-bindings
+
+# Build and copy web files to pkg directory
+echo "📦 Building TypeScript web files..."
+cd ./web-files
+npm run build
+cd ..
+
+echo ""
+echo "✅ Initial build complete!"
+echo ""
+
+if [ "$WATCH_MODE" = true ]; then
+    echo "🔄 Starting watch mode..."
+    echo "This will watch for changes in:"
+    echo "  - Rust source files (./src/**/*.rs)"
+    echo "  - TypeScript/JavaScript files (./web-files/src/**)"
+    echo ""
+    echo "Press Ctrl+C to stop"
+    echo ""
+    
+    # Start TypeScript watch in background
+    cd ./web-files
+#    npm run watch >/dev/null 2>&1 &
+    npm run watch &
+    TS_WATCH_PID=$!
+
+    npm run hot-reload &
+    TS_HOT_RELOAD_PID=$!
+
+    cd ..
+    
+    # Start Rust watch using cargo-watch (if available)
+    if command -v cargo-watch &> /dev/null; then
+        cargo watch -s "wasm-pack build $WASM_BUILD_FLAG --target web --out-name wasm-bindings" &
+        CARGO_WATCH_PID=$!
+        echo "📡 Watching Rust files with cargo-watch (PID: $CARGO_WATCH_PID)"
+    else
+        echo "⚠️  cargo-watch not found. Install it with: cargo install cargo-watch"
+        echo "    Rust files will not be watched for changes."
+    fi
+    
+    echo "📡 Watching TypeScript files (PID: $TS_WATCH_PID)"
+    echo ""
+    
+    # Start dev server in background
+    python3 -m http.server "$DEV_SERVER_PORT" --directory ./pkg/ >/dev/null 2>&1 &
+    SERVER_PID=$!
+
+    sleep 3
+    echo ""
+    echo "Started development server on http://localhost:$DEV_SERVER_PORT"
+    echo "Open http://localhost:$DEV_SERVER_PORT in your browser"
+
+    # Cleanup function
+    cleanup() {
+        echo ""
+        echo "🛑 Stopping watchers and server..."
+#
+        # Kill process trees (should work on both Linux and MacOS :P)
+        if [ -n "$TS_WATCH_PID" ]; then
+            pkill -P "$TS_WATCH_PID" 2>/dev/null
+            kill "$TS_WATCH_PID" 2>/dev/null
+        fi
+        if [ -n "$TS_HOT_RELOAD_PID" ]; then
+            pkill -P "$TS_HOT_RELOAD_PID" 2>/dev/null
+            kill "$TS_HOT_RELOAD_PID" 2>/dev/null
+        fi
+        if [ -n "$CARGO_WATCH_PID" ]; then
+            pkill -P "$CARGO_WATCH_PID" 2>/dev/null
+            kill "$CARGO_WATCH_PID" 2>/dev/null
+        fi
+        if [ -n "$SERVER_PID" ]; then
+            pkill -P "$SERVER_PID" 2>/dev/null
+            kill "$SERVER_PID" 2>/dev/null
+        fi
+
+        # Give processes a moment to terminate gracefully
+        sleep 0.3
+
+        # Force kill any stubborn processes
+        [ -n "$TS_WATCH_PID" ] && kill -9 "$TS_WATCH_PID" 2>/dev/null
+        [ -n "$CARGO_WATCH_PID" ] && kill -9 "$CARGO_WATCH_PID" 2>/dev/null
+        [ -n "$SERVER_PID" ] && kill -9 "$SERVER_PID" 2>/dev/null
+
+        exit 0
+    }
+    
+    # Set up trap to catch Ctrl+C
+    trap cleanup INT TERM
+    
+    # Keep script running
+    wait
+else
+    # Start dev server only (no watch mode)
+    echo "Starting development server on http://localhost:$DEV_SERVER_PORT"
+    echo "Open http://localhost:$DEV_SERVER_PORT in your browser"
+    echo "(Watch mode disabled - use without --no-watch to enable watching)"
+    python3 -m http.server "$DEV_SERVER_PORT" --directory ./pkg/
+fi
+

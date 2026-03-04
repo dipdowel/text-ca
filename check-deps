@@ -1,0 +1,202 @@
+#!/bin/bash
+
+# Initialization check script for Rust WASM Template
+# Checks for all required dependencies and provides installation instructions
+
+echo "🔍 Checking dependencies for Rust WASM Template..."
+echo ""
+
+# Track overall status
+ALL_DEPS_OK=true
+MISSING_DEPS=()
+WARNINGS=()
+
+# Color codes for output
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+
+# Function to check command existence
+check_command() {
+    local cmd=$1
+    local name=$2
+    local install_info=$3
+
+    if command -v "$cmd" &> /dev/null; then
+        echo -e "${GREEN}✓${NC} $name installed"
+        return 0
+    else
+        echo -e "${RED}✗${NC} $name not found"
+        MISSING_DEPS+=("$name|$install_info")
+        ALL_DEPS_OK=false
+        return 1
+    fi
+}
+
+# Function to check optional command
+check_optional() {
+    local cmd=$1
+    local name=$2
+    local install_info=$3
+
+    if command -v "$cmd" &> /dev/null; then
+        echo -e "${GREEN}✓${NC} $name installed (optional)"
+        return 0
+    else
+        echo -e "${YELLOW}⚠${NC} $name not found (optional)"
+        WARNINGS+=("$name|$install_info")
+        return 1
+    fi
+}
+
+# Function to check Rust toolchain
+check_rust_toolchain() {
+    if command -v rustc &> /dev/null; then
+        local rust_version=$(rustc --version | awk '{print $2}')
+        echo -e "${GREEN}✓${NC} Rust installed (version: $rust_version)"
+
+        # Check for wasm32 target
+        if rustup target list | grep -q "wasm32-unknown-unknown (installed)"; then
+            echo -e "${GREEN}✓${NC} wasm32-unknown-unknown target installed"
+        else
+            echo -e "${YELLOW}⚠${NC} wasm32-unknown-unknown target not installed"
+            WARNINGS+=("wasm32-unknown-unknown target|rustup target add wasm32-unknown-unknown")
+        fi
+        return 0
+    else
+        echo -e "${RED}✗${NC} Rust not found"
+        MISSING_DEPS+=("Rust|curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh")
+        ALL_DEPS_OK=false
+        return 1
+    fi
+}
+
+# Function to check Node.js and npm
+check_node() {
+    if command -v node &> /dev/null; then
+        local node_version=$(node --version)
+        echo -e "${GREEN}✓${NC} Node.js installed (version: $node_version)"
+
+        if command -v npm &> /dev/null; then
+            local npm_version=$(npm --version)
+            echo -e "${GREEN}✓${NC} npm installed (version: $npm_version)"
+
+            # Check if web-files dependencies are installed
+            if [ -d "./web-files/node_modules" ]; then
+                echo -e "${GREEN}✓${NC} npm dependencies installed in web-files/"
+            else
+                echo -e "${YELLOW}⚠${NC} npm dependencies not installed in web-files/"
+                WARNINGS+=("npm dependencies|cd web-files && npm install")
+            fi
+            return 0
+        else
+            echo -e "${RED}✗${NC} npm not found (should come with Node.js)"
+            MISSING_DEPS+=("npm|Usually installed with Node.js. Reinstall Node.js or install npm separately.")
+            ALL_DEPS_OK=false
+            return 1
+        fi
+    else
+        echo -e "${RED}✗${NC} Node.js not found"
+        MISSING_DEPS+=("Node.js|https://nodejs.org/ or use package manager: sudo apt install nodejs npm")
+        ALL_DEPS_OK=false
+        return 1
+    fi
+}
+
+# Function to check Python
+check_python() {
+    if command -v python3 &> /dev/null; then
+        local python_version=$(python3 --version | awk '{print $2}')
+        echo -e "${GREEN}✓${NC} Python 3 installed (version: $python_version)"
+        return 0
+    else
+        echo -e "${RED}✗${NC} Python 3 not found"
+        MISSING_DEPS+=("Python 3|sudo apt install python3 (Debian/Ubuntu) or https://www.python.org/")
+        ALL_DEPS_OK=false
+        return 1
+    fi
+}
+
+# Function to check wasm-pack
+check_wasm_pack() {
+    if command -v wasm-pack &> /dev/null; then
+        local wasm_pack_version=$(wasm-pack --version | awk '{print $2}')
+        echo -e "${GREEN}✓${NC} wasm-pack installed (version: $wasm_pack_version)"
+        return 0
+    else
+        echo -e "${RED}✗${NC} wasm-pack not found"
+        MISSING_DEPS+=("wasm-pack|curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh")
+        ALL_DEPS_OK=false
+        return 1
+    fi
+}
+
+# Run all checks
+echo "═══════════════════════════════════════════════════════════"
+echo "Required Dependencies:"
+echo "═══════════════════════════════════════════════════════════"
+check_rust_toolchain
+check_wasm_pack
+check_node
+check_python
+echo ""
+
+echo "═══════════════════════════════════════════════════════════"
+echo "Optional Dependencies (for enhanced development):"
+echo "═══════════════════════════════════════════════════════════"
+check_optional "cargo-watch" "cargo-watch" "cargo install cargo-watch"
+echo ""
+
+# Display summary
+echo "═══════════════════════════════════════════════════════════"
+echo "Summary:"
+echo "═══════════════════════════════════════════════════════════"
+
+if [ "$ALL_DEPS_OK" = true ]; then
+    echo -e "${GREEN}✓ All required dependencies are installed!${NC}"
+    echo ""
+
+    if [ ${#WARNINGS[@]} -gt 0 ]; then
+        echo -e "${YELLOW}Warnings:${NC}"
+        for warning in "${WARNINGS[@]}"; do
+            IFS='|' read -r name install_cmd <<< "$warning"
+            echo -e "  ${YELLOW}⚠${NC} $name"
+            echo -e "     Install: ${BLUE}$install_cmd${NC}"
+        done
+        echo ""
+    fi
+
+    echo "You're ready to build! Try running:"
+    echo -e "  ${BLUE}./wasm-dev${NC}     - Development build"
+    echo -e "  ${BLUE}./wasm-watch${NC}   - Watch mode (requires cargo-watch)"
+    exit 0
+else
+    echo -e "${RED}✗ Missing required dependencies!${NC}"
+    echo ""
+    echo "Please install the following:"
+    echo ""
+
+    for dep in "${MISSING_DEPS[@]}"; do
+        IFS='|' read -r name install_cmd <<< "$dep"
+        echo -e "${RED}✗ $name${NC}"
+        echo -e "   Install command:"
+        echo -e "   ${BLUE}$install_cmd${NC}"
+        echo ""
+    done
+
+    if [ ${#WARNINGS[@]} -gt 0 ]; then
+        echo "Additionally, you may want to:"
+        echo ""
+        for warning in "${WARNINGS[@]}"; do
+            IFS='|' read -r name install_cmd <<< "$warning"
+            echo -e "${YELLOW}⚠ $name${NC}"
+            echo -e "   ${BLUE}$install_cmd${NC}"
+            echo ""
+        done
+    fi
+
+    echo "After installing dependencies, run $0 script to verify."
+    exit 1
+fi

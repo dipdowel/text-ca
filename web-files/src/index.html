@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MacroCells</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="container">
+
+    <div class="status" id="status">
+        Working, please wait ...
+    </div>
+
+    <!-- Canvas Section -->
+
+    <canvas id="canvas" width="1024" height="768"></canvas>
+
+    <div class="button-container">
+        <div class="action-buttons">
+            <button id="restart" title="Apply parameters and restart the world">🔄 Restart</button>
+            <button id="pause" title="Pause the simulation">⏸️ Pause</button>
+        </div>
+        <label class="checkbox-control" title="Expert mode">
+            <input type="checkbox" id="total-control"/>
+            <span class="checkbox-label">Expert</span>
+        </label>
+        <select id="presets" class="select-control world-preset-select" aria-label="World preset">
+            <option value="" disabled selected hidden>Choose a world...</option>
+        </select>
+
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="tab-container">
+        <div class="tab-nav">
+            <button class="tab-button" data-tab="climate">🌡️ Climate</button>
+            <button class="tab-button" data-tab="visual">💡 Rendering</button>
+            <button class="tab-button" data-tab="time">⏱️ Time</button>
+            <button class="tab-button" data-tab="share">💾 Save & Load</button>
+            <button class="tab-button" data-tab="readme">ℹ️ README</button>
+        </div>
+    </div>
+
+    <div class="control-panel">
+
+        <!-- Tab Content Panels -->
+        <div class="tab-content" data-tab-content="climate">
+            <!-- Climate Control Section -->
+            <div class="control-group">
+                <div class="tab-content-container">
+                    <!-- Text input for direct value entry -->
+                    <div class="inline-control">
+                        <label for="climate-value" class="control-label">Climate Parameter</label>
+                        <input
+                                type="number"
+                                id="climate-value"
+                                class="value-input"
+                                value="1.0"
+                                step="0.000000001"
+                                min="0.8"
+                                max="1.3"
+                                placeholder="Enter precise value"
+                        />
+                        <!-- Morphology Type Dropdown -->
+                        <div class="control-group dropdown-group">
+                            <label for="morphology-type" class="control-label morphology-label">Morphology:</label>
+                            <select id="morphology-type" class="select-control">
+                                <option value="1" selected>Square</option>
+                                <option value="2">Diamond</option>
+                                <option value="3">Diagonal</option>
+                                <option value="4">Circle</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Coarse slider web component -->
+                    <precision-slider
+                            id="climate-coarse"
+                            label="(coarse)"
+                            step-label="±0.01"
+                            min="0.8"
+                            max="1.3"
+                            step="0.01"
+                            value="1.0"
+                            color="#30df50"
+                            reset-value="1.0"
+                            show-reset
+                    ></precision-slider>
+
+                    <!-- Fine slider 1 web component -->
+                    <precision-slider
+                            id="climate-fine1"
+                            label="(fine)"
+                            step-label="±0.00001"
+                            min="-0.01"
+                            max="0.01"
+                            step="0.00001"
+                            value="0"
+                            color="#5876ff"
+                            reset-value="0"
+                            show-reset
+                    ></precision-slider>
+
+                    <!-- Fine slider 2 web component -->
+                    <precision-slider
+                            id="climate-fine2"
+                            label="(ultra-fine)"
+                            step-label="±0.000000001"
+                            min="-0.0001"
+                            max="0.0001"
+                            step="0.000000001"
+                            value="0"
+                            color="#cc4cff"
+                            reset-value="0"
+                            show-reset
+                    ></precision-slider>
+
+                    <div class="info-banner hidden">
+                        Don't forget to click "Restart" after adjusting these settings
+                        <a href="#" class="info-banner-close" aria-label="Close banner">Close ×</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Time Tab Content -->
+        <div class="tab-content" data-tab-content="time">
+            <div class="control-group">
+                <div class="tab-content-container">
+                    <div class="sim-step-counter-container">
+                        <div class="sim-step-counter-display">
+                            <div class="sim-step-counter-label">Simulation step</div>
+                            <div class="sim-step-counter-value">
+                                <sim-step-count></sim-step-count>
+                            </div>
+                        </div>
+
+                        <!-- Clock Rate Slider -->
+                        <precision-slider
+                                id="clock-rate"
+                                min="1"
+                                max="120"
+                                step="1"
+                                value="120"
+                                color="#eb821c"
+                                class="clock-rate-slider"
+                                label="Clock rate (FPS) up to"
+                                reset-value="120"
+                                show-reset
+                        ></precision-slider>
+                    </div>
+
+                    <!-- TODO: ! Continue implementing the fast-worward functionality ! -->
+                    <!--                                <button id="fforward" title="Skip rendering and rush the simulation forward">⏩ Fast Frwrd</button>-->
+
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Visual Tab Content -->
+        <div class="tab-content" data-tab-content="visual">
+            <div class="control-group">
+                <div class="tab-content-container">
+                    <!-- Hue Slider -->
+                    <precision-slider
+                            id="hue-slider"
+                            min="0.0"
+                            max="1.0"
+                            step="0.001"
+                            value="0.0"
+                            color="#aa58a6"
+                            label="Hue"
+                            reset-value="0.0"
+                            show-reset
+                    ></precision-slider>
+
+                    <!-- Contrast Slider -->
+                    <precision-slider
+                            style="margin-top: 20px;"
+                            id="contrast-slider"
+                            min="0.0"
+                            max="2.0"
+                            step="0.001"
+                            value="1.0"
+                            color="#7628cf"
+                            label="Contrast"
+                            reset-value="1.0"
+                            show-reset
+                    ></precision-slider>
+
+                    <!-- Brightness Slider -->
+                    <precision-slider
+                            style="margin-top: 20px;"
+                            id="brightness-slider"
+                            min="0"
+                            max="400"
+                            step="1"
+                            value="100"
+                            color="#2876cf"
+                            label="Brightness"
+                            reset-value="100"
+                            show-reset
+                    ></precision-slider>
+
+                    <!-- Vibrance Slider -->
+                    <precision-slider
+                            style="margin-top: 20px;"
+                            id="vibrance-slider"
+                            min="-1.0"
+                            max="1.0"
+                            step="0.001"
+                            value="0.0"
+                            color="#4890a6"
+                            label="Vibrance"
+                            reset-value="0.0"
+                            show-reset
+                    ></precision-slider>
+
+                    <!-- Tint Color Input -->
+                    <div style="margin-top: 6px">
+                        <label for="tint-color" class="control-label" style="display: inline; margin-bottom: 5px;">Tint
+                            Color: </label>
+                        <input type="color" id="tint-color" value="#ffffff"
+                               style=" width: 30px; height: 30px; cursor: pointer;">
+                        <div style="color: #8b949e; display: inline-block;">
+                            <span style="font-size: 1.5rem">←</span> click
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Save & Load -->
+        <div class="tab-content" data-tab-content="share">
+            <div class="control-group">
+                <div class="tab-content-container" style="padding-bottom:130px">
+                    <save-load-panel id="save-load-panel"></save-load-panel>
+                    <br/>
+                    <hr/>
+                    <br/>
+                    <history-panel id="history-container"></history-panel>
+                </div>
+            </div>
+        </div>
+
+        <!-- README Tab Content -->
+        <div class="tab-content" data-tab-content="readme">
+            <div class="control-group">
+                <div class="tab-content-container">
+                    <div class="readme-container">
+                        <h1>About Macrocells</h1>
+
+                        <p>Welcome to the world of Macrocells!</p>
+
+                        <p>
+
+                            This is part computational experiment, part artistic exploration of how simple rules can
+                            lead to complex behaviors. The project was largely inspired by the work and ideas of <a
+                                    href="https://en.wikipedia.org/wiki/Stephen_Wolfram" target="_blank">Stephen
+                                Wolfram</a>, the concept of <a href="https://en.wikipedia.org/wiki/Emergence"
+                                                               target="_blank">emergence</a>, and public talks by <a
+                                    href="https://en.wikipedia.org/wiki/Joscha_Bach" target="_blank">Joscha Bach</a> and
+                            <a href="https://en.wikipedia.org/wiki/Michael_Levin_(biologist)" target="_blank">Michael
+                                Levin</a>. Some of the talks are referenced <a href="#inspiration">in the end of this README</a>.
+
+                        </p>
+
+                        <h2>The simulated world</h2>
+                        <p>The simulated world you see above exists on a 2D grid, made of colored points. Just like in
+                            other <a href="https://en.wikipedia.org/wiki/Cellular_automaton" target="_blank">cellular
+                                automata</a>, we call those points <strong>cells</strong>.</p>
+
+                        <p>Each cell looks at the colors of its nearby neighbors, blends those colors together according
+                            to a simple averaging rule, and then adopts that new color for itself. This color-blending
+                            process is influenced by the climate of the world.</p>
+
+                        <h2>The climate</h2>
+                        <p>The climate is defined by a single numeric parameter which is used in calculating the new
+                            color of each cell. Feel free to experiment with different values of this parameter and see
+                            how it affects the world. Some worlds will be more stable, while others will be chaotic.
+                            Some worlds will exist for a long time, while others will die quickly. The climate also
+                            influences the look and some local properties of the Macrocells.</p>
+
+                        <h2>The Macrocells</h2>
+                        <p>The world has 4 inhabitants -- the Macrocells. They are pseudo-organisms slightly resembling
+                            unicellular ones. They visually emerge when a single cell (one colored point) is excited
+                            (filled with white color) at particular frequency.</p>
+
+                        <p>Three Macrocells travel around the world and interact with the environment and with each
+                            other. They have one nucleus each. The nucleus of a Macrocell is formed when cells around
+                            the excited cell blend its white color into their own color. Each moving Macrocell has its
+                            own speed, and its nucleus pulsates with its own unique frequency.</p>
+
+                        <p>The fourth Macrocell is a bit different -- it has multiple nuclei (via multiple excited
+                            cells), and it slowly crawls around the center of the world and does not go too far.</p>
+
+                        <h2>Morphology</h2>
+                        <p>In addition to the climate, there is also a morphology parameter that defines how each cell
+                            samples its neighbors. Just like the climate parameter, the morphology setting influences
+                            the environment and the Macrocells greatly!</p>
+
+                        <h2>Dead world</h2>
+                        <p>Some worlds reach a state when it is not possible to see the difference between the
+                            Macrocells and the environment. When the Macrocells blend so much with the background that
+                            they become indistinguishable, we say that the world has died. Some worlds are dead from the
+                            start, while others degrade to that state over time as the color-blending process gradually
+                            homogenizes the field, causing the excited cells to lose their distinctiveness.</p>
+
+                        <h1>Controls</h1>
+
+                        <h2>Main controls</h2>
+                        <ul>
+                            <li>Button <strong>"Restart"</strong> -- restarts the world using the current world settings
+                                (climate, morphology, etc.).
+                            </li>
+                            <li>Button <strong>"Pause/Play"</strong> -- pauses or resumes the simulation.</li>
+                            <li>Dropdown <strong>"Choose a world..."</strong> -- allows you to choose from a few
+                                predefined unique world settings.
+                            </li>
+                            <li>Checkbox <strong>"Total Control"</strong> -- shows all the controls at once.</li>
+                        </ul>
+
+                        <h2>Tabbed menu</h2>
+                        <ul>
+                            <li><strong>Climate</strong> -- a set of sliders allows to adjust the climate parameter of
+                                the world (which controls the color-blending intensity). The morphology setting can be
+                                found here as well.
+                            </li>
+                            <li><strong>Rendering</strong> -- a set of sliders allows to adjust brightness, contrast,
+                                saturation, and some other parameters that influence the world visualization.
+                            </li>
+                            <li><strong>Time</strong> -- a slider that adjusts the speed of the simulation (or the frame
+                                rate). The faster the simulation, the more quickly the world changes and evolves.
+                            </li>
+                            <li><strong>README</strong> -- A brief introduction into this project. You're reading it
+                                right now.
+                            </li>
+                        </ul>
+
+
+                        <h1>More detailed and technical description (for the nerds out there)</h1>
+
+                        <p>The simulation is based on a few simple concepts, very similar to those used in cellular
+                            automata. Below are the key elements that make it all work.</p>
+
+                        <h2>The field</h2>
+                        <p>The field is a 2D grid of 1024x768 points. Each point of the field is called <strong>a
+                            cell</strong>.</p>
+
+                        <h2>A cell</h2>
+                        <p>A cell is a single unit of the field. It has a color and can be seen as a "pixel" of the
+                            field.</p>
+
+                        <h2>A simulation step</h2>
+                        <p>On each step of the running simulation, every cell checks the colors of its neighbors. Based
+                            on those colors, the cell decides how to change its own color.</p>
+
+                        <h2>Morphology</h2>
+                        <p>The morphology parameter tells each cell which exact neighbors it should sample. There are
+                            four such neighborhoods types:</p>
+                        <ol>
+                            <li><code>Square</code> -- the immediate neighbors (i.e. the 8 surrounding cells)</li>
+                            <li><code>Diamond</code> -- neighbors within a diamond-like shape.</li>
+                            <li><code>Diagonal</code> -- 4 neighbors located diagonally.</li>
+                            <li><code>Circle</code> -- neighbors within a circle-like shape with radius of 3.</li>
+                        </ol>
+
+                        <figure class="morphology-figure">
+                            <img src="img/morphology-numbered.png" alt="Morphology illustrated"
+                                 class="morphology-illustration"/>
+                            <figcaption>The four morphology types that define how cells sample their neighbors
+                            </figcaption>
+                        </figure>
+
+
+                        <h2>The simulation rule</h2>
+                        <p>Once a cell knows colors of its neighbors (per morphology), it does the following:</p>
+                        <ul>
+                            <li>Extracts RGB channels from each neighbor's <code>u32</code> color value (an unsigned
+                                32-bit integer representing the color)
+                            </li>
+                            <li>Sums all color channels separately across those neighbors</li>
+                            <li>Recombines channels into a <code>u32</code> (with full alpha, i.e. 0xff)</li>
+                            <li>Divides by neighbor count to get average</li>
+                            <li>Converts the average to f64 and multiplies it by the climate value</li>
+                            <li>Converts the result back to <code>u32</code> color</li>
+                        </ul>
+
+                        <br/>
+                        <hr/>
+                        <br/>
+                        <h2 id="inspiration">Sources of inspiration</h2>
+
+                        <h3>Dr. <a href="https://en.wikipedia.org/wiki/Stephen_Wolfram" target="_blank">Stephen
+                            Wolfram</a></h3>
+                        <ul>
+                            <li><a href="https://www.youtube.com/watch?v=dkpDjd2nHgo" target="_blank">Stephen Wolfram on
+                                MLST</a></li>
+                            <li><a href="https://www.youtube.com/watch?v=PdE-waSx-d8" target="_blank">Stephen Wolfram:
+                                ChatGPT and the Nature of Truth, Reality & Computation | Lex Fridman Podcast #376
+                            </a></li>
+                            <li><a href="https://www.youtube.com/watch?v=4-SGpEInX_c" target="_blank">Stephen Wolfram:
+                                Complexity and the Fabric of Reality | Lex Fridman Podcast #234</a></li>
+                            <li><a href="https://www.youtube.com/watch?v=-t1_ffaFXao" target="_blank">Stephen Wolfram:
+                                Fundamental Theory of Physics, Life, and the Universe | Lex Fridman Podcast #124
+                            </a></li>
+                            <li><a href="https://www.youtube.com/watch?v=ez773teNFYA" target="_blank">Stephen Wolfram:
+                                Cellular Automata, Computation, and Physics | Lex Fridman Podcast #89
+                            </a></li>
+                        </ul>
+
+                        <h3>The concept of <a href="https://en.wikipedia.org/wiki/Emergence"
+                                              target="_blank">emergence</a></h3>
+                        <ul>
+                            <li><a href="https://www.youtube.com/watch?v=0HqUYpGQIfs" target="_blank">Emergent Garden on
+                                Emergent Complexity</a>
+                            </li>
+                        </ul>
+
+
+                        <h3>Public talks by dr. <a href="https://en.wikipedia.org/wiki/Joscha_Bach" target="_blank">Joscha
+                            Bach</a></h3>
+                        <ul>
+                            <li>
+                                <a href="https://www.youtube.com/watch?v=3MkJEGE9GRY" target="_blank">Joscha Bach - Why
+                                    Your Thoughts Aren't Yours. MLST.
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://www.youtube.com/watch?v=e8qJsk1j2zE" target="_blank">Joscha Bach: Life,
+                                    Intelligence, Consciousness, AI & the Future of Humans | Lex Fridman Podcast #392
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://www.youtube.com/watch?v=rIpUf-Vy2JA" target="_blank">Joscha Bach:
+                                    Nature of Reality, Dreams, and Consciousness | Lex Fridman Podcast #212
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://www.youtube.com/watch?v=P-2P3MSZrBM" target="_blank">Joscha Bach:
+                                    Artificial Consciousness and the Nature of Reality | Lex Fridman Podcast #101
+
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://www.youtube.com/watch?v=kgMFnfB5E_A" target="_blank">Michael Levin Λ
+                                    Joscha Bach: Collective Intelligence. Curt Jaimungal podcast.
+                                </a>
+                            </li>
+                        </ul>
+
+                        <h3>Public talks by dr. <a href="https://en.wikipedia.org/wiki/Michael_Levin_(biologist)"
+                                                   target="_blank">Michael Levin</a></h3>
+                        <ul>
+                            <li><a href="https://www.youtube.com/watch?v=Qp0rCU49lMs" target="_blank">Michael Levin:
+                                Hidden Reality of Alien Intelligence & Biological Life | Lex Fridman Podcast #486
+                            </a>
+                            </li>
+                            <li><a href="https://www.youtube.com/watch?v=6w5xr8BYV8M" target="_blank">Michael Levin -
+                                Why Intelligence Isn't Limited To Brains. MLST.
+                            </a>
+                            </li>
+                        </ul>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
+

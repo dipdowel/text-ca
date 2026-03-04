@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# Load configuration
+source "$(dirname "$0")/config.sh"
+
+# Clean up the old build
+rm -rf ./pkg
+
+# Compile with release profile (optimized for size)
+wasm-pack build --release --target web --out-name wasm-bindings
+
+# Build and copy web files to pkg directory
+cd ./web-files
+npm run build
+cd ..
+
+# Start a simple HTTP server
+echo "Starting server on http://localhost:$DEV_SERVER_PORT"
+echo "Open http://localhost:$DEV_SERVER_PORT in your browser"
+python3 -m http.server "$DEV_SERVER_PORT" --directory ./pkg/
+

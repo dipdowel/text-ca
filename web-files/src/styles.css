@@ -1,0 +1,928 @@
+
+
+:root {
+    --control-height: 38px;
+    --control-border-radius: 6px;
+    --mobile-control-min-height: 44px; /* Better touch target */
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #010005;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    font-size: 1rem;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    color: #e1e7ed;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0;
+    position: relative;
+}
+
+/* Hyperlink styling */
+a {
+    color: #58a6ff;
+    text-decoration: none;
+    transition: color 0.2s ease, text-decoration 0.2s ease;
+}
+
+a:hover {
+    color: #79c0ff;
+    text-decoration: underline;
+}
+
+a:active {
+    color: #a5d6ff;
+}
+
+a:visited {
+    color: #e28cff;
+}
+
+a:visited:hover {
+    color: #d2a8ff;
+}
+
+a:focus {
+    outline: 2px solid #58a6ff;
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+/* Main container for the app */
+.container {
+    /*background: #0d1117;*/
+    background: #000;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    max-width: 100%;
+    width: 100%;
+}
+
+/* Status banner at the top */
+.status {
+    margin-bottom: 0;
+    padding: 12px 16px;
+    background: #061d3e;
+    color: #5d7b9f;
+    border: 1px solid #388bfd;
+    border-radius: 0;
+    text-align: center;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+}
+
+
+/* Horizontal rule styling */
+hr {
+    border: none;
+    border-top: 1px solid #21262d;
+    background: transparent;
+    margin-top:4px;
+    margin-bottom: -10px;
+}
+
+
+/* Canvas styling */
+canvas {
+    border: none;
+    background-color: #010409;
+    margin: 0 auto;
+    box-shadow: none;
+    display: block;
+    /*image-rendering: crisp-edges;*/
+    image-rendering: auto;
+    max-width: 100%;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Button container for controls */
+.button-container {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 6px;
+    margin-bottom: 6px;
+}
+
+/* Action buttons wrapper (Restart and Pause) */
+.action-buttons {
+    display: flex;
+    gap: 6px;
+    flex: 0 1 auto;
+    justify-content: center;
+}
+
+.action-buttons button {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: fit-content(20%);
+}
+
+
+/* Tab Container */
+.tab-container {
+
+    background: #0d1117;
+    border-bottom: 1px solid #171720;
+
+}
+
+.tab-nav {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    padding: 0 10px;
+    flex-wrap: wrap;
+    overflow-x: auto;
+    border-top: solid 1px #21262d;
+}
+
+.tab-button {
+    padding: 12px 24px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #8b949e;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: auto;
+    border-radius: 0;
+    height: auto;
+    white-space: nowrap;
+    flex-shrink: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgba(88, 166, 255, 0.2);
+}
+
+.tab-button:hover {
+    color: #c9d1d9;
+    background: rgba(110, 118, 129, 0.1);
+    transform: none;
+    box-shadow: none;
+    border-bottom: 2px solid #30363d;
+}
+
+.tab-button.active {
+    color: #58a6ff;
+    border-bottom: 2px solid #58a6ff;
+    background: transparent;
+}
+
+.tab-button.active:hover {
+    color: #79c0ff;
+    border-bottom: 2px solid #79c0ff;
+}
+
+/* Tab Content */
+.tab-content {
+    display: none;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.2s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Buttons styling */
+button {
+    padding: 10px 16px;
+    font-size: 0.95rem;
+    border-radius: var(--control-border-radius);
+    border: 1px solid #21262d;
+    background-color: #161b22;
+    color: #8b949e;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 120px;
+    font-weight: 600;
+    font-family: inherit;
+    height: var(--control-height);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation; /* Prevents double-tap zoom on mobile */
+    -webkit-tap-highlight-color: rgba(88, 166, 255, 0.2);
+}
+
+button:hover:not(:disabled) {
+    background-color: #21262d;
+    border-color: #30363d;
+    color: #c9d1d9;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+button:active:not(:disabled) {
+    background-color: #0d1117;
+    transform: translateY(0);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Specific button IDs for additional styling if needed */
+#restart {
+    background-color: #16311f;
+    border-color: #1b4721;
+    color: #56a467;
+}
+
+#restart:hover:not(:disabled) {
+    background-color: #1f4a2c;
+    border-color: #238636;
+    color: #6fbb7a;
+}
+
+#pause {
+    background-color: #102841;
+    border-color: #1b4078;
+    color: #4c8ac9;
+}
+
+#pause:hover:not(:disabled) {
+    background-color: #173555;
+    border-color: #1f6feb;
+    color: #5ea3ff;
+}
+
+/* Scrollbar styling for webkit browsers */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0d1117;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #58a6ff;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #79c0ff;
+}
+
+/* Firefox scrollbar */
+@supports (scrollbar-color: auto) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #58a6ff #0d1117;
+    }
+}
+
+/* Control panel styling */
+.control-panel {
+    margin-top: 0;
+    padding: 0;
+    background: #030107;
+    border: none;
+    border-radius: 0;
+    text-align: left;
+}
+
+.control-panel h2 {
+    color: #58a6ff;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 0;
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.control-group {
+    margin-bottom: 8px;
+}
+
+.control-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 600;
+    font-size: 1rem;
+    color: #c9d1d9;
+    margin-bottom: 8px;
+}
+
+
+/* Precision input container */
+.tab-content-container {
+    background: #0a080f;
+    padding: 8px 14px 2px;
+
+    /*border-radius: 6px;*/
+    /*border: 1px solid #21262d;*/
+    border: none;
+    margin-left:1.5%;
+    margin-right:1.5%;
+
+    /*padding-bottom: 30px;*/
+}
+
+.readme-container {
+    max-width: 1024px;
+    margin: 0 auto;
+    padding-bottom: 50px;
+}
+
+
+
+/* README/Info content */
+.readme-container h1 {
+    font-size: 1.75rem;
+    margin-bottom: 12px;
+}
+
+.readme-container h2 {
+    font-size: 1.3rem;
+    margin-bottom: 12px;
+}
+
+.readme-container code {
+    color: #27e86b;
+    font-family: Monospaced, monospace;
+}
+
+.readme-container h3 {
+    font-size: 1.1rem;
+    margin-top: 16px;
+    margin-bottom: 8px;
+}
+
+.readme-container p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+
+.readme-container ul,ol {
+    margin-left: 26px;
+    font-size: 0.95rem;
+}
+
+.readme-container li {
+    margin-bottom: 8px;
+}
+
+.readme-container .morphology-figure {
+    margin: 20px 0 20px 30px;
+}
+
+.readme-container .morphology-figure .morphology-illustration {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+.readme-container .morphology-figure figcaption {
+    text-align: center;
+    font-style: italic;
+    color: #8b949e;
+    margin-top: 10px;
+    font-size: 0.9em;
+}
+
+/* Mobile responsiveness for morphology illustration */
+@media (max-width: 768px) {
+    .readme-container .morphology-figure {
+        margin: 16px 0;
+    }
+}
+
+/* Info Banner */
+.info-banner {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: rgba(56, 139, 253, 0.1);
+    border: 1px solid rgba(56, 139, 253, 0.3);
+    border-radius: 6px;
+    color: #79c0ff;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-align: center;
+    line-height: 1.5;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.info-banner.hidden {
+    display: none;
+}
+
+.info-banner-close {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(56, 139, 253, 0.2);
+    border: 1px solid rgba(56, 139, 253, 0.4);
+    border-radius: 4px;
+    color: #79c0ff;
+    font-size: 0.85rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 6px 10px;
+    opacity: 0.9;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.info-banner-close:hover {
+    opacity: 1;
+    background: rgba(56, 139, 253, 0.3);
+    border-color: rgba(56, 139, 253, 0.6);
+}
+
+.info-banner-close:focus {
+    outline: 2px solid rgba(56, 139, 253, 0.5);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.inline-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.inline-control .control-label {
+    margin-bottom: 0;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-width: fit-content;
+}
+
+.inline-control .value-input {
+    margin-bottom: 0;
+    flex: 1;
+    min-width: 200px;
+}
+
+/* Frame counter styling */
+.sim-step-counter-container {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 16px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid rgba(88, 166, 255, 0.2);
+    margin-bottom: 24px;
+    text-align: right;
+}
+
+.sim-step-counter-display {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+}
+
+@media (max-width: 600px) {
+    .sim-step-counter-container {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+.sim-step-counter-label {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #8b949e;
+    letter-spacing: 0.03em;
+    max-width: 100px;
+}
+
+.sim-step-counter-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    font-family: 'Courier New', Consolas, monospace;
+    color: #58a6ff;
+    background: rgba(88, 166, 255, 0.1);
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(88, 166, 255, 0.3);
+    min-width: 100px;
+    text-align: center;
+    box-shadow: 0 0 20px rgba(88, 166, 255, 0.15);
+    transition: all 0.3s ease;
+    margin-right:6px;
+}
+
+.sim-step-counter-value:hover {
+    box-shadow: 0 0 30px rgba(88, 166, 255, 0.25);
+    transform: scale(1.02);
+}
+
+/* Frame counter styling */
+.log-container {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    gap: 16px;
+    padding: 10px;
+    background: linear-gradient(135deg, rgba(88, 166, 255, 0.05) 0%, rgba(139, 92, 246, 0.05) 100%);
+    /*border-bottom: 1px solid rgba(88, 166, 255, 0.2);*/
+    /*margin-bottom: 24px;*/
+    /*text-align: right;*/
+}
+
+
+.value-input {
+    width: 100%;
+    max-width: 300px;
+    padding: 10px 15px;
+    background: #010409;
+    border: 1px solid #30363d;
+    border-radius: 6px;
+    color: #c9d1d9;
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    margin-bottom: 8px;
+    transition: border-color 0.2s ease;
+}
+
+.value-input:focus {
+    outline: none;
+    border-color: #58a6ff;
+    box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.1);
+}
+
+.value-input::placeholder {
+    color: #6e7681;
+}
+
+
+/* Morphology select dropdown */
+.select-control {
+    padding: 10px 15px;
+    background: #161b22;
+    border: 1px solid #21262d;
+    border-radius: 6px;
+    color: #8b949e;
+    font-size: 0.95rem;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    width: 200px;
+    /*height: var(--control-height);*/
+    /*height: 42px;*/
+    display: inline-flex;
+    align-items: center;
+}
+
+.select-control:hover {
+    background: #21262d;
+    border-color: #30363d;
+    color: #c9d1d9;
+}
+
+.select-control:focus {
+    outline: none;
+    border-color: #58a6ff;
+    box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.1);
+
+}
+
+.select-control option {
+    background: #0d1117;
+    color: #c9d1d9;
+}
+
+/* Checkbox control styling */
+.checkbox-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: -4px;
+    padding: 8px 8px;
+    background: #161b22;
+    border: 1px solid #21262d;
+    border-radius: var(--control-border-radius);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    height: var(--control-height);
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #8b949e;
+    user-select: none;
+    max-width: fit-content;
+    -webkit-tap-highlight-color: rgba(88, 166, 255, 0.2);
+}
+
+.checkbox-control:hover {
+    background: #21262d;
+    border-color: #30363d;
+    color: #c9d1d9;
+}
+
+.checkbox-control input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: #58a6ff;
+    flex-shrink: 0;
+}
+
+.checkbox-control .checkbox-label {
+    white-space: nowrap;
+}
+
+.checkbox-control input[type="checkbox"]:focus {
+    outline: 2px solid #58a6ff;
+    outline-offset: 2px;
+}
+
+
+/* Responsive design for smaller screens */
+
+/* Tablet and smaller devices */
+@media (max-width: 1024px) {
+    body {
+        padding: 0;
+    }
+
+    .container {
+        padding: 0;
+        width: 100%;
+    }
+
+    /* Status banner */
+    .status {
+        padding: 10px 12px;
+        font-size: 0.9rem;
+        border-radius: 0;
+    }
+
+    /* Canvas */
+    canvas {
+        width: 100%;
+        height: auto;
+        border-radius: 0;
+    }
+
+    /* Buttons */
+    button {
+        /*min-width: auto;*/
+        padding: 12px 10px;
+        font-size: 0.95rem;
+        min-height: var(--mobile-control-min-height);
+    }
+
+    .button-container {
+        /*gap: 8px;*/
+        padding: 8px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+        flex: 0 1 auto;
+        justify-content: center;
+    }
+
+    .action-buttons button {
+        flex: 0 0 auto;
+        /*min-width: 120px;*/
+        width: auto;
+        /*max-width: max-content;*/
+    }
+
+
+    /* Tabs */
+    .tab-container {
+        margin-top: 0;
+    }
+
+    .tab-nav {
+        padding: 0;
+        justify-content: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+
+    .tab-button {
+        padding: 14px 12px;
+        font-size: 0.9rem;
+        min-height: 48px; /* Better touch target */
+        flex: 1;
+        min-width: 120px;
+    }
+
+    /* Control panel */
+    .control-panel {
+        padding: 0;
+    }
+
+    .control-panel h2 {
+        font-size: 1.2rem;
+        padding: 12px;
+    }
+
+
+    .tab-content-container {
+        padding: 12px;
+        margin-left: 0;
+        margin-right: 0;
+
+        border-radius: 0;
+    }
+
+    /* Inline controls - stack on mobile */
+    .inline-control {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .inline-control .control-label {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .inline-control .value-input {
+        width: 100%;
+        max-width: 100%;
+        min-width: auto;
+    }
+
+    /* Dropdown groups - stack on mobile */
+    .dropdown-group {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        gap: 8px;
+    }
+
+    .world-preset-select,
+    .select-control {
+        width: 100%;
+        min-width: auto;
+        max-width: 100%;
+    }
+    .world-preset-select{
+        padding: 8px;
+        min-height: var(--mobile-control-min-height);
+        /*width: auto;*/
+        width: fit-content(20%);
+        max-width: 40%;
+    }
+
+    /* Checkbox control on mobile */
+    .checkbox-control {
+        width: 100%;
+        justify-content: center;
+        min-height: var(--mobile-control-min-height);
+        padding: 12px 16px;
+    }
+
+    .morphology-label {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    /* Value input */
+    .value-input {
+        width: 100%;
+        max-width: 100%;
+        padding: 12px;
+        font-size: 1rem;
+        min-height: var(--mobile-control-min-height);
+    }
+
+
+    /* Control groups */
+    .control-group {
+        margin-bottom: 12px;
+    }
+
+    .control-label {
+        font-size: 0.95rem;
+    }
+
+
+}
+
+
+/* Small mobile devices */
+@media (max-width: 480px) {
+    .tab-button {
+        padding: 12px 10px;
+        font-size: 0.85rem;
+        /*min-width: 100px;*/
+        min-width: fit-content;
+    }
+
+    button {
+        padding: 10px 10px;
+        font-size: 0.9rem;
+    }
+
+    /*.tab-content-container {*/
+    /*    padding: 10px;*/
+    /*}*/
+
+
+    .control-label {
+        font-size: 0.9rem;
+    }
+}
+
+/* Landscape mobile orientation */
+@media (max-width: 900px) and (orientation: landscape) {
+    canvas {
+        max-height: 60vh;
+        width: auto;
+        max-width: 100%;
+    }
+
+    .tab-nav {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+    }
+}
+
+/* Clock Rate Control - Inline Layout */
+
+.clock-rate-slider {
+    flex: 1;
+    display: block;
+}
+
+/* Morphology Control - Inline Layout */
+.dropdown-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 0;
+    flex-wrap: wrap;
+}
+
+.world-preset-select {
+    padding: 8px 8px;
+    max-width: fit-content;
+    margin-left: -4px;
+    border-radius: var(--control-border-radius);
+}
+
+.morphology-label {
+    margin-bottom: 0 !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-width: auto;
+    color: #8b949e;
+    font-size: 0.95rem;
+    font-weight: 600;
+    height: var(--control-height);
+    display: inline-flex;
+    align-items: center;
+}
+

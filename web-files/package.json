@@ -1,0 +1,30 @@
+{
+  "name": "graph1-wasm-template",
+  "version": "0.0.1",
+  "description": "This directory contains all the web files needed for your Graph1 WASM application.",
+  "main": "src/app.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "tsc && npm run bundle && npm run copy-assets",
+    "bundle": "node build.js",
+    "copy-assets": "cp -f src/*.html ../pkg/ && cp -f src/*.css ../pkg/ && cp -rf src/img ../pkg/",
+    "watch": "npm run build && concurrently \"tsc --watch\" \"npm run watch:bundle\"",
+    "watch:bundle": "node build.js --watch",
+    "hot-reload": "node ./tools/hot-reload/inject-reloader.js && node ./tools/hot-reload/index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "decimal.js": "^10.4.3",
+    "fflate": "0.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.0",
+    "concurrently": "^9.1.2",
+    "esbuild": "^0.24.2",
+    "typescript": "^5.9.3",
+    "ws": "^8.19.0"
+  }
+}

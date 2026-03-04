@@ -1,0 +1,38 @@
+#!/bin/bash
+
+# Find the wasm-dev script process itself
+WASM_DEV_PID=$(pgrep -f "wasm-dev" | head -1)
+
+echo "=== Processes initiated by wasm-dev ==="
+echo ""
+
+# Known process patterns from wasm-dev
+PATTERNS=(
+    "wasm-pack build"
+    "cargo watch"
+    "npm run watch"
+    "npm run hot-reload"
+    "npm run build"
+    "http.server"
+    "python3 -m http.server"
+)
+
+for pattern in "${PATTERNS[@]}"; do
+    PIDS=$(pgrep -f "$pattern" 2>/dev/null)
+    if [ -n "$PIDS" ]; then
+        echo "Pattern: '$pattern'"
+        for pid in $PIDS; do
+            CMD=$(ps -p "$pid" -o pid,ppid,cmd --no-headers 2>/dev/null)
+            if [ -n "$CMD" ]; then
+                echo "  PID=$pid  →  $CMD"
+            fi
+        done
+        echo ""
+    fi
+done
+
+# If wasm-dev PID is known, show full process tree
+if [ -n "$WASM_DEV_PID" ]; then
+    echo "=== Full process tree of wasm-dev (PID: $WASM_DEV_PID) ==="
+    pstree -p "$WASM_DEV_PID" 2>/dev/null || ps --ppid "$WASM_DEV_PID" -o pid,ppid,cmd 2>/dev/null
+fi
